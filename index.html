@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agathe Sorel: Post-War Printmaking Network</title>
+  
+  <!-- Modern CSS stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Vis.js Standalone for network graph rendering (fast, offline-capable CDN) -->
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+
+  <!-- Fullscreen Interactive Canvas for the Knowledge Graph -->
+  <div id="graph-canvas"></div>
+
+  <!-- Hint bar overlay at the bottom -->
+  <div class="canvas-hint">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    Drag to pan • Scroll to zoom • Click node for details • Hover for relationships
+  </div>
+
+  <!-- Interactive Overlays Container -->
+  <div class="app-container">
+    
+    <!-- Left Sidebar: Controls & Filters -->
+    <aside class="interactive-panel glass-panel sidebar-left">
+      
+      <!-- Brand & Title -->
+      <div class="brand">
+        <h1>Agathe Sorel</h1>
+        <p>Post-War Printmaking Circles & Material Influence</p>
+      </div>
+      
+      <!-- Search -->
+      <div class="panel-section">
+        <div class="panel-section-title">Search Directory</div>
+        <div class="search-container">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="node-search" class="search-input" placeholder="Search artist, medium, studio...">
+        </div>
+      </div>
+      
+      <!-- Connection Type Filters -->
+      <div class="panel-section">
+        <div class="panel-section-title">Relationship Filter</div>
+        <div class="filter-group">
+          <button class="filter-btn active" id="filter-all" data-type="all">
+            <span>All Entities & Connections</span>
+            <span class="badge" id="badge-all">0</span>
+          </button>
+          <button class="filter-btn" id="filter-studied" data-type="STUDIED_UNDER">
+            <span>Pedagogical Lineage (STUDIED_UNDER)</span>
+            <span class="badge" id="badge-studied">0</span>
+          </button>
+          <button class="filter-btn" id="filter-influence" data-type="INFLUENCED_MATERIAL_TECHNIQUE">
+            <span>Technical Influence (INFLUENCED_TECHNIQUE)</span>
+            <span class="badge" id="badge-influence">0</span>
+          </button>
+          <button class="filter-btn" id="filter-cofounded" data-type="CO_FOUNDED">
+            <span>Institutional Agency (CO_FOUNDED)</span>
+            <span class="badge" id="badge-cofounded">0</span>
+          </button>
+          <button class="filter-btn" id="filter-worked" data-type="WORKED_AT">
+            <span>Professional Placement (WORKED_AT)</span>
+            <span class="badge" id="badge-worked">0</span>
+          </button>
+          <button class="filter-btn" id="filter-exhibited" data-type="EXHIBITED_WITH">
+            <span>Exhibition Dialogue (EXHIBITED_WITH)</span>
+            <span class="badge" id="badge-exhibited">0</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Scholarly Insights / Narrative Modes -->
+      <div class="panel-section">
+        <div class="panel-section-title">Scholarly Narratives</div>
+        
+        <!-- Narrative 1: The Translucency Wave -->
+        <div class="narrative-card mode-translucency" id="narrative-translucency">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Sorel's Synthetic Translucency
+          </h3>
+          <p>Trace Sorel's invention of 3D spatial engravings on Perspex (acrylic) plates, mapping its transatlantic route to the Philadelphia Print Club.</p>
+        </div>
+        
+        <!-- Narrative 2: Atelier 17 & Viscosity -->
+        <div class="narrative-card mode-atelier17" id="narrative-atelier17">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.586l-6.707 6.707A2 2 0 0 0 4 20h16a2 2 0 0 0 1.293-3.293L14 9.586V2h-4z"/></svg>
+            The Atelier 17 Laboratory
+          </h3>
+          <p>Explore S.W. Hayter's global laboratory co-developing simultaneous color viscosity printing, soft-ground textiles, and automatic burin line engraving.</p>
+        </div>
+        
+        <!-- Narrative 3: Pedagogical Line Integrity -->
+        <div class="narrative-card mode-goldsmiths" id="narrative-goldsmiths">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Camberwell & Goldsmiths Pedagogy
+          </h3>
+          <p>Map the pedagogical renaissance combining Anderson's copper burin line at Goldsmiths, Rothenstein's found relief at Camberwell, and Ferry's college books.</p>
+        </div>
+
+        <!-- Narrative 4: School of London Circle -->
+        <div class="narrative-card mode-london" id="narrative-london">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+            The School of London Expression
+          </h3>
+          <p>Examine the raw, deep-bitten copper intaglio circle of Frank Auerbach, Lucian Freud, and Leon Kossoff, printed with Balakjian at Studio Prints.</p>
+        </div>
+
+        <!-- Narrative 5: Institutional Autonomy -->
+        <div class="narrative-card mode-autonomy" id="narrative-autonomy">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            The 1965 Printmakers' Revolution
+          </h3>
+          <p>Highlight the institutional breakaway of Sorel, Rothenstein, and peers from traditional academies to co-found the Printmakers Council.</p>
+        </div>
+      </div>
+      
+      <!-- Reset Button -->
+      <button class="reset-btn" id="reset-view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+        Reset Visualization
+      </button>
+      
+    </aside>
+    
+    <!-- Right Sidebar: Dynamic Details Pane -->
+    <aside class="interactive-panel glass-panel sidebar-right" id="details-pane">
+      
+      <!-- Default Placeholder -->
+      <div class="details-placeholder" id="details-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+        </svg>
+        <h3>Scholarly Explorer</h3>
+        <p>Click any node or relationship line in the network to inspect detailed biographical archives, material workflows, and historical contexts.</p>
+      </div>
+      
+      <!-- Dynamic Container (Hidden by default, populated dynamically) -->
+      <div class="detail-content" id="detail-content" style="display: none;">
+        <div class="detail-type-badge" id="detail-type">Artist</div>
+        <h2 class="detail-title" id="detail-title">Artist Name</h2>
+        
+        <div class="detail-meta-row" id="detail-meta">
+          <!-- Populated dynamically (e.g., birth/death years or medium types) -->
+        </div>
+        
+        <p class="detail-description" id="detail-desc">
+          Biographical information and historical context goes here...
+        </p>
+        
+        <div class="connections-section">
+          <div class="panel-section-title">Network Linkages</div>
+          <div class="connection-list" id="detail-connections">
+            <!-- Connection items populated dynamically -->
+          </div>
+        </div>
+      </div>
+      
+    </aside>
+    
+  </div>
+
+  <!-- Load global variables and network logic scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
